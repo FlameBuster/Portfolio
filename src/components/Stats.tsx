@@ -28,14 +28,14 @@ function Counter({ value }: { value: number }) {
 }
 
 const Stats = () => (
-  <section aria-label="In numbers" className="mt-10 grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-px overflow-hidden rounded-[20px] border border-line bg-line">
+  <div className="grid md:grid-cols-3 gap-px overflow-hidden rounded-2xl border border-line bg-line">
     {stats.map((s, i) => (
-      <Reveal key={s.label} delay={0.1 + i * 0.06} className="bg-[#0e0916] p-7">
+      <Reveal key={s.label} delay={0.1 + i * 0.06} className="bg-[#0e0916] p-5">
         <Counter value={s.value} />
         <div className="text-sm text-dim">{s.label}</div>
       </Reveal>
     ))}
-  </section>
+  </div>
 )
 
 export default Stats

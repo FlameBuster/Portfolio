@@ -16,19 +16,19 @@ export const profile = {
   ],
 }
 
-export const sources = ['DV360 · Bid Manager', 'AppsFlyer', 'Branch.io', 'Budget sheet']
+// Diagram and numbers inside the DV360 pacing card.
+export const sources = ['DV360 · Bid Manager', 'AppsFlyer', 'Budget sheet']
 
 export const stages = [
   { tag: '01 EXTRACT', name: 'API pulls', note: 'rate-limited, retried' },
-  { tag: '02 TRANSFORM', name: 'Pacing rules', note: 'plan vs achieved' },
-  { tag: '03 LOAD', name: 'Sheets · feeds', note: 'CSV, JSON, cache' },
+  { tag: '02 TRANSFORM', name: 'Pacing rules', note: 'scored, alerts raised' },
+  { tag: '03 LOAD', name: 'Google Sheets', note: 'client’s are read-only' },
 ]
 
 export const stats = [
-  { value: 14, label: 'pacing runs a day, 09:10 to 22:10 IST' },
-  { value: 4, label: 'data sources: DV360, AppsFlyer, Branch, budget sheets' },
-  { value: 4, label: 'JSON feeds behind one dashboard' },
-  { value: 0, label: 'writes to redBus client sheets, blocked in code' },
+  { value: 14, label: 'automated pacing runs a day, 09:10 to 22:10 IST' },
+  { value: 3, label: 'sources behind one planned vs achieved view' },
+  { value: 1, label: 'daily pull that joins conversions and rebuilds the dashboard' },
 ]
 
 type Project = {
@@ -36,7 +36,8 @@ type Project = {
   cadence: string
   name: string
   desc: string
-  flow: string
+  flow?: string
+  featured?: boolean // full-width card with the diagram and numbers instead of `flow`
   stack: string
   links?: { text: string; href: string }[]
 }
@@ -46,41 +47,9 @@ export const projects: Project[] = [
     id: 'pipeline_01',
     cadence: 'hourly',
     name: 'DV360 pacing and alerts for redBus',
-    desc: 'GitHub Actions pull delivery every hour, score pacing against the plan and raise alerts, plus a daily pull that joins AppsFlyer conversions and rebuilds the dashboard.',
-    flow: 'DV360 + AppsFlyer + budget sheet → pacing rules → Sheets + dashboard',
+    desc: 'GitHub Actions pull delivery every hour, score pacing against the plan and raise alerts. Writes to the client’s own sheets are blocked in code, so a bad run can’t change their data.',
+    featured: true,
     stack: 'Python · GitHub Actions · Bid Manager API · Sheets API',
-  },
-  {
-    id: 'pipeline_02',
-    cadence: 'scheduled',
-    name: 'DV360 report automator',
-    desc: 'A web app that schedules and runs Bid Manager reports, caches results in SQLite and keeps API calls under quota with retries and rate limits.',
-    flow: 'schedule → Bid Manager → SQLite cache → export',
-    stack: 'Node 24 · Fastify · React 19 · SQLite · node-cron',
-  },
-  {
-    id: 'pipeline_03',
-    cadence: 'hourly',
-    name: 'DV360 pacing dashboard',
-    desc: 'A read-only service account builds four JSON feeds for spend vs plan, reach, CPM, VTR and change history, served to a single-file dashboard.',
-    flow: 'dvapi/run.py → Apps Script → Drive feeds → dashboard',
-    stack: 'Python · Apps Script · Google Drive · tests',
-  },
-  {
-    id: 'pipeline_04',
-    cadence: 'daily',
-    name: 'Multi-client marketing engine',
-    desc: "Config-driven extraction from DV360 and Branch into each client's sheet, steered by one master sheet, so a new client is a new row, not new code.",
-    flow: 'master sheet → per-client config → DV360 + Branch → RAW_ tabs',
-    stack: 'Python · GitHub Actions · Branch API · Sheets API',
-  },
-  {
-    id: 'pipeline_05',
-    cadence: 'on demand',
-    name: 'Bulletin: cyber threat briefing',
-    desc: 'A two-stage LLM pipeline: Gemini with live search grounding gathers sources, then strict JSON synthesis turns them into a sourced executive briefing.',
-    flow: 'search grounding → JSON schema → Streamlit briefing',
-    stack: 'Python · Gemini API · Streamlit',
   },
   {
     id: 'archive',

@@ -32,6 +32,11 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Slide-in animations start off-screen; clip, unlike hidden, keeps the sticky header working. */
+#root {
+  overflow-x: clip;
+}
+
 a:focus-visible,
 button:focus-visible {
   outline: 3px solid #d8b9ff;

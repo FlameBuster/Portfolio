@@ -28,14 +28,15 @@ function Stage({ tag, name, note }: { tag: string; name: string; note: string })
 
 // Sources → Extract → Transform → Load → Dashboard, with packets looping along the lines.
 const Pipeline = () => {
-  const ref = useRef<HTMLElement>(null)
+  const ref = useRef<HTMLDivElement>(null)
   const inView = useInView(ref)
 
   return (
-    <section
+    <div
       ref={ref}
-      aria-label="How my pipelines run"
-      className={`rounded-[20px] border border-line bg-white/[0.025] p-5 md:p-7 ${inView ? '' : 'paused'}`}
+      role="group"
+      aria-label="How this pipeline runs"
+      className={inView ? 'py-3' : 'paused py-3'}
     >
       <div className="grid grid-cols-1 items-center lg:grid-cols-[1.1fr_.5fr_1fr_.5fr_1fr_.5fr_1fr_.5fr_1.3fr]">
         <div className="flex flex-col gap-2.5 font-mono text-[13px]">
@@ -71,7 +72,7 @@ const Pipeline = () => {
           </div>
         </div>
       </div>
-    </section>
+    </div>
   )
 }
 

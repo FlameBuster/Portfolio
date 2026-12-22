@@ -2,14 +2,16 @@ import { motion } from 'motion/react'
 import { projects, roadmap } from '../content'
 import { Section } from './Section'
 import { ease } from '../ease'
+import Pipeline from './Pipeline'
+import Stats from './Stats'
 
 const Projects = ({ planned = false }: { planned?: boolean }) => (
   <Section {...(planned ? { id: 'next', path: '/next', title: 'Building next, one a week' } : { id: 'pipelines', path: '/pipelines', title: "What I've built" })}>
-    <div className={`grid gap-5 ${planned ? 'md:grid-cols-2' : 'grid-cols-[repeat(auto-fit,minmax(min(360px,100%),1fr))]'}`}>
+    <div className={planned ? 'grid gap-5 md:grid-cols-2' : 'flex flex-wrap gap-5'}>
       {(planned ? roadmap : projects).map((p, i) => (
         <motion.article
           key={p.id}
-          className="card flex flex-col gap-3.5 rounded-[18px] border border-line bg-white/[0.025] p-6 transition-[border-color] duration-300 hover:border-lav/40"
+          className={`card flex ${p.featured ? 'basis-full' : 'basis-[min(360px,100%)]'} grow flex-col gap-3.5 rounded-[18px] border border-line bg-white/[0.025] p-6 transition-[border-color] duration-300 hover:border-lav/40`}
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           whileHover={{ y: -4 }}
@@ -22,7 +24,14 @@ const Projects = ({ planned = false }: { planned?: boolean }) => (
           </div>
           <h3 className="m-0 text-[22px] leading-tight font-semibold tracking-[-0.02em]">{p.name}</h3>
           <p className="m-0 text-[15px] text-pretty text-dim">{p.desc}</p>
-          <div className="rounded-[10px] border border-dashed border-lav/30 px-3 py-2.5 font-mono text-[12.5px] text-lav-soft">{p.flow}</div>
+          {p.featured ? (
+            <>
+              <Pipeline />
+              <Stats />
+            </>
+          ) : (
+            <div className="rounded-[10px] border border-dashed border-lav/30 px-3 py-2.5 font-mono text-[12.5px] text-lav-soft">{p.flow}</div>
+          )}
           <div className="mt-auto flex flex-wrap items-center justify-between gap-3 text-[13px] text-faint">
             <span>{p.stack}</span>
             {p.links && (
