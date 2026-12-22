@@ -1,53 +1,44 @@
-const Projects = () => {
-  return (
-    <section id="projects">
-      <h1>Projects</h1>
-      <p>Here are some of my recent works:</p>
+import { motion } from 'motion/react'
+import { projects } from '../content'
+import { Section } from './Section'
+import { ease } from '../ease'
 
-      <div className="projects-container">
-        <div className="project-card">
-          <h2>CAM Project</h2>
-          <p>
-            A Web Application ,Corps Archival Museum to facilitate the
-            digitization and management of various artifacts.
-          </p>
-          <p>
-            <strong>Tech Stack:</strong> Next.js, Node.js, MongoDB
-          </p>
-          <a
-            href="https://cam-build-flamebusters-projects.vercel.app/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="project-button"
-          >
-            Visit Project
-          </a>
-        </div>
+const Projects = () => (
+  <Section id="pipelines" path="/pipelines" title="What I've built">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(360px,100%),1fr))] gap-5">
+      {projects.map((p, i) => (
+        <motion.article
+          key={p.id}
+          className="card flex flex-col gap-3.5 rounded-[18px] border border-line bg-white/[0.025] p-6 transition-[border-color] duration-300 hover:border-lav/40"
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          whileHover={{ y: -4 }}
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: 0.6, ease, delay: (i % 3) * 0.06 }}
+        >
+          <div className="flex justify-between gap-3 font-mono text-xs text-faint">
+            <span>{p.id}</span>
+            <span className="text-mint">● {p.cadence}</span>
+          </div>
+          <h3 className="m-0 text-[22px] leading-tight font-semibold tracking-[-0.02em]">{p.name}</h3>
+          <p className="m-0 text-[15px] text-pretty text-dim">{p.desc}</p>
+          <div className="rounded-[10px] border border-dashed border-lav/30 px-3 py-2.5 font-mono text-[12.5px] text-lav-soft">{p.flow}</div>
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-3 text-[13px] text-faint">
+            <span>{p.stack}</span>
+            {p.links && (
+              <span className="flex gap-4">
+                {p.links.map((l) => (
+                  <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="text-lav-soft hover:text-ink">
+                    {l.text} ↗
+                  </a>
+                ))}
+              </span>
+            )}
+          </div>
+        </motion.article>
+      ))}
+    </div>
+  </Section>
+)
 
-        <div className="project-card">
-          <h2>Youtube-Summarizer</h2>
-          <p>
-            The YouTube Summarizer App simplifies long videos by generating
-            concise, easy-to-read summaries. Powered by advanced natural
-            language processing, it quickly analyzes video content and produces
-            clear summaries
-          </p>
-          <p>
-            <strong>Tech Stack:</strong> React, Tailwind CSS, Node.js,
-            Express.js Python ( Hugging Face).
-          </p>
-          <a
-            href="https://yt-summarizer-frontend.vercel.app/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="project-button"
-          >
-            Visit Project
-          </a>
-        </div>
-      </div>
-    </section>
-  );
-};
-
-export default Projects;
+export default Projects

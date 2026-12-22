@@ -1,26 +1,53 @@
+import { about, profile } from '../content'
+import { Reveal } from './Section'
 
+const record: [string, string | string[]][] = [
+  ['name', profile.name],
+  ['role', profile.role],
+  ['based_in', profile.basedIn],
+  ['focus', ['ETL', 'ad-tech APIs', 'automation', 'AI']],
+]
 
-const About = () => {
-  return (
-    <section>
-      <h1>About Me</h1>
-      <p>
-        Hello! I'm Akul S Rajeevan, a passionate web developer from India.
-        Growing up in a defense family, I've had the unique opportunity to
-        travel across India, spending much of my life in the northern regions.
-        My journey into technology was sparked by my love for gaming, which
-        ignited a deep interest in creating interactive and dynamic web
-        experiences. I specialize in Web Development and have a keen interest in
-        Artificial Intelligence. My curiosity drives me to learn new
-        technologies quickly and efficiently, and I find immense satisfaction in
-        seeing my creations come to life. When I'm not coding, you'll find me on
-        the basketball court or playing badminton. I'm an athletic person who
-        enjoys gymming and staying active. I'm excited to connect with
-        like-minded individuals and contribute to innovative projects that make
-        a difference..
-      </p>
-    </section>
-  );
-};
+const str = (s: string) => <span className="text-mint">"{s}"</span>
 
-export default About;
+const About = () => (
+  <section id="about" className="grid grid-cols-[repeat(auto-fit,minmax(min(420px,100%),1fr))] items-start gap-10 pt-24 md:pt-32">
+    <Reveal className="flex flex-col gap-4">
+      <div className="font-mono text-[13px] tracking-[0.08em] text-lav">/about</div>
+      <h2 className="m-0 text-4xl leading-[1.1] font-bold tracking-[-0.04em] md:text-5xl">About me</h2>
+      {about.map((p) => (
+        <p key={p} className="m-0 text-[17px] text-pretty text-dim">
+          {p}
+        </p>
+      ))}
+    </Reveal>
+    <Reveal delay={0.1}>
+      <pre className="m-0 rounded-[18px] border border-line bg-panel p-6 font-mono text-sm leading-[1.8] whitespace-pre-wrap text-dim">
+        {'{\n'}
+        {record.map(([k, v], i) => (
+          <span key={k}>
+            {'  '}
+            <span className="text-lav-soft">"{k}"</span>:{' '}
+            {Array.isArray(v) ? (
+              <>
+                [{v.map((x, j) => (
+                  <span key={x}>
+                    {str(x)}
+                    {j < v.length - 1 && ', '}
+                  </span>
+                ))}]
+              </>
+            ) : (
+              str(v)
+            )}
+            {i < record.length - 1 && ','}
+            {'\n'}
+          </span>
+        ))}
+        {'}'}
+      </pre>
+    </Reveal>
+  </section>
+)
+
+export default About
