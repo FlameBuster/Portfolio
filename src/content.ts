@@ -133,10 +133,10 @@ export const roadmap: Project[] = [
 ]
 
 export const toolStages = [
-  { step: '01', name: 'Ingest', tools: ['DV360 API', 'Bid Manager', 'AppsFlyer Pull API', 'Branch', 'Gemini'] },
+  { step: '01', name: 'Ingest', tools: ['DV360 API', 'CM360', 'Bid Manager', 'AppsFlyer Pull API', 'Branch', 'Gemini'] },
   { step: '02', name: 'Process', tools: ['Python', 'Node.js', 'JSON schema checks'] },
   { step: '03', name: 'Orchestrate', tools: ['GitHub Actions', 'node-cron', 'Apps Script'] },
-  { step: '04', name: 'Store', tools: ['SQLite', 'CSV', 'Google Drive', 'Google Sheets'] },
+  { step: '04', name: 'Store', tools: ['BigQuery', 'SQLite', 'CSV', 'Google Drive', 'Google Sheets'] },
   { step: '05', name: 'Serve', tools: ['React', 'Fastify', 'Streamlit', 'HTML dashboards'] },
 ]
 
@@ -145,8 +145,29 @@ export const about = [
   'Off the keyboard: basketball, badminton and the gym.',
 ]
 
-// TODO: replace the bracketed placeholders before deploying.
 export const experience = [
-  { when: '[START] → now', title: '[YOUR ROLE] · [COMPANY]', note: 'DV360 reporting, pacing and alerting pipelines', current: true },
-  { when: '[START] → [END]', title: '[EARLIER ROLE OR DEGREE]', note: '[ONE LINE]', current: false },
+  {
+    when: 'Nov 2025 → now',
+    title: 'Senior Marketing Specialist · LS Digital Group',
+    note: 'BigQuery ETL pipelines that unify DV360, CM360 and MMP data into one reporting source, replacing hours of manual reporting.',
+    current: true,
+  },
+  {
+    when: 'Nov 2024 → Nov 2025',
+    title: 'Business Analyst · Aristok Technologies',
+    note: 'Apps Script automations that pulled ad platform, MMP and CRM data into unified reporting dashboards.',
+    current: false,
+  },
+  {
+    when: 'Jan 2024 → Jun 2024',
+    title: 'Website Development Intern · College of Military Engineering',
+    note: 'A MERN platform to upload and display documents, images and video, designed for more than 10,000 media files.',
+    current: false,
+  },
+  {
+    when: 'Oct 2020 → Jul 2024',
+    title: 'BTech · Symbiosis Institute of Technology',
+    note: 'Electrical, Electronics and Communications Engineering.',
+    current: false,
+  },
 ]
