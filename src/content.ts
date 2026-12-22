@@ -31,7 +31,17 @@ export const stats = [
   { value: 0, label: 'writes to redBus client sheets, blocked in code' },
 ]
 
-export const projects = [
+type Project = {
+  id: string
+  cadence: string
+  name: string
+  desc: string
+  flow: string
+  stack: string
+  links?: { text: string; href: string }[]
+}
+
+export const projects: Project[] = [
   {
     id: 'pipeline_01',
     cadence: 'hourly',
@@ -83,6 +93,42 @@ export const projects = [
       { text: 'CAM', href: 'https://cam-build-flamebusters-projects.vercel.app/' },
       { text: 'YT Summarizer', href: 'https://yt-summarizer-frontend.vercel.app/' },
     ],
+  },
+]
+
+// Not built yet. When one ships, move it into `projects` with its repo link.
+export const roadmap: Project[] = [
+  {
+    id: 'week_01',
+    cadence: 'planned',
+    name: 'Air quality warehouse for Indian cities',
+    desc: 'A daily load of hourly PM2.5 and PM10 readings into a star schema, with dbt tests on every model and a rerun that never duplicates rows.',
+    flow: 'Open-Meteo API → DuckDB raw → dbt star schema → Streamlit',
+    stack: 'Python · SQL · dbt · DuckDB',
+  },
+  {
+    id: 'week_02',
+    cadence: 'planned',
+    name: 'GitHub activity lakehouse',
+    desc: 'Airflow picks up a public file of GitHub events every hour, Spark cleans it into partitioned tables, and any past day can be backfilled with one command.',
+    flow: 'GH Archive → Airflow → PySpark → Iceberg → trending repos',
+    stack: 'Airflow · PySpark · Iceberg · Docker',
+  },
+  {
+    id: 'week_03',
+    cadence: 'planned',
+    name: 'Live Wikipedia edit stream',
+    desc: 'Every public Wikipedia edit flows through Kafka into one-minute windows that flag sudden edit spikes, with late events handled and bad messages set aside.',
+    flow: 'Wikimedia stream → Kafka → Spark streaming → ClickHouse → Grafana',
+    stack: 'Kafka · Spark Structured Streaming · ClickHouse · Grafana',
+  },
+  {
+    id: 'week_04',
+    cadence: 'planned',
+    name: 'Ad spend reconciliation',
+    desc: 'Generated ad-platform, attribution and budget data reconciled daily: late conversions restate past days, budget changes keep their history, and bad rows are quarantined.',
+    flow: 'generated feeds → data contracts → Postgres → dbt snapshots → alerts',
+    stack: 'Postgres · dbt · pytest · GitHub Actions',
   },
 ]
 

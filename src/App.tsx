@@ -15,6 +15,7 @@ function App() {
       <main id="top" className="mx-auto max-w-[1240px] px-6">
         <Home />
         <Projects />
+        <Projects planned />
         <Stack />
         <About />
         <Experience />

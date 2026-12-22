@@ -1,12 +1,12 @@
 import { motion } from 'motion/react'
-import { projects } from '../content'
+import { projects, roadmap } from '../content'
 import { Section } from './Section'
 import { ease } from '../ease'
 
-const Projects = () => (
-  <Section id="pipelines" path="/pipelines" title="What I've built">
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(360px,100%),1fr))] gap-5">
-      {projects.map((p, i) => (
+const Projects = ({ planned = false }: { planned?: boolean }) => (
+  <Section {...(planned ? { id: 'next', path: '/next', title: 'Building next, one a week' } : { id: 'pipelines', path: '/pipelines', title: "What I've built" })}>
+    <div className={`grid gap-5 ${planned ? 'md:grid-cols-2' : 'grid-cols-[repeat(auto-fit,minmax(min(360px,100%),1fr))]'}`}>
+      {(planned ? roadmap : projects).map((p, i) => (
         <motion.article
           key={p.id}
           className="card flex flex-col gap-3.5 rounded-[18px] border border-line bg-white/[0.025] p-6 transition-[border-color] duration-300 hover:border-lav/40"
@@ -18,7 +18,7 @@ const Projects = () => (
         >
           <div className="flex justify-between gap-3 font-mono text-xs text-faint">
             <span>{p.id}</span>
-            <span className="text-mint">● {p.cadence}</span>
+            <span className={planned ? 'text-lav-soft' : 'text-mint'}>{planned ? '○' : '●'} {p.cadence}</span>
           </div>
           <h3 className="m-0 text-[22px] leading-tight font-semibold tracking-[-0.02em]">{p.name}</h3>
           <p className="m-0 text-[15px] text-pretty text-dim">{p.desc}</p>
