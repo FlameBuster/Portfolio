@@ -1,4 +1,4 @@
-const links = ['Pipelines', 'Stack', 'About', 'Contact']
+const links = ['Pipelines', 'Stack', 'About', 'Experience', 'Contact']
 
 const Navbar = () => (
   <header className="sticky top-0 z-10 border-b border-white/8 bg-[#0d0816f2]">
@@ -7,7 +7,7 @@ const Navbar = () => (
         <span className="size-2.5 rounded-[3px] bg-lav shadow-[0_0_14px_#a363ff]" aria-hidden="true" />
         akul.rajeevan
       </a>
-      <nav aria-label="Primary" className="site-links flex flex-wrap gap-7 text-[15px] font-medium">
+      <nav aria-label="Primary" className="site-links flex flex-wrap gap-x-3 gap-y-2 text-sm sm:gap-x-7 sm:text-[15px] font-medium">
         {links.map((l) => (
           <a key={l} href={`#${l.toLowerCase()}`} className="text-dim no-underline transition-colors hover:text-ink">
             {l}

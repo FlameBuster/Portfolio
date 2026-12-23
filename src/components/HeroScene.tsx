@@ -6,18 +6,21 @@ import Warehouse from './Warehouse'
 const links = [
   ['#pipelines', 'Pipelines'],
   ['#system', 'Live run'],
+  ['#next', 'Building next'],
   ['#stack', 'Stack'],
+  ['#about', 'About'],
   ['#experience', 'Experience'],
   ['#contact', 'Contact'],
 ]
 
-// Three.js data centre whose objects link to the sections. Falls back to the CSS stack on small screens, when motion is
+// The 3D world behind the page, whose objects link to the sections. Falls back to the CSS stack on small screens, when motion is
 // reduced, data saver is on, or WebGL is missing, fails or crashes.
 const HeroScene = () => {
   const box = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const reduced = useReducedMotion()
-  const inView = useInView(box, { amount: 0.7, initial: true })
+  const hero = useRef<HTMLDivElement>(null)
+  const inView = useInView(hero, { amount: 0.7, initial: true })
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
   const saveData = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData
   const wide = useWide()
@@ -51,12 +54,17 @@ const HeroScene = () => {
   }
 
   return (
+    <>
+    <div ref={hero} data-still className="pointer-events-none absolute inset-0" />
     <div
       ref={box}
+      data-still
+      data-world
       data-menu={(state === 'ready' && inView) || undefined}
-      className={`relative left-1/2 h-[420px] w-screen -translate-x-1/2 transition-opacity duration-1000 sm:h-[520px] lg:absolute lg:inset-y-0 lg:h-full ${state === 'ready' ? '' : 'opacity-0'}`}
+      className={`fixed inset-0 transition-opacity duration-1000 ${state === 'ready' ? '' : 'opacity-0'}`}
     >
       <canvas ref={canvas} className="absolute inset-0 size-full" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,transparent_34%,#0c0813_50%)] opacity-0" />
       <nav aria-label="Data centre map">
         {links.map(([href, text]) => (
           <a
@@ -69,6 +77,7 @@ const HeroScene = () => {
         ))}
       </nav>
     </div>
+    </>
   )
 }
 

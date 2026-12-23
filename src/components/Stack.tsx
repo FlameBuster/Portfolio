@@ -2,7 +2,6 @@ import { motion } from 'motion/react'
 import { toolStages } from '../content'
 import { Section } from './Section'
 import { ease } from '../ease'
-import Exhibit from './Exhibit'
 import Tilt from './Tilt'
 
 // Tiles flip up in a wave, in pipeline order (the "Motion Suite" move).
@@ -11,6 +10,7 @@ const Tiles = () => (
       {toolStages.map((s, i) => (
         <motion.div
           key={s.step}
+          data-part
           className="flex"
           initial={{ opacity: 0, rotateX: -70 }}
           whileInView={{ opacity: 1, rotateX: 0 }}
@@ -36,15 +36,7 @@ const Tiles = () => (
 
 const Stack = () => (
   <Section id="stack" path="/stack" title="Tools, in pipeline order">
-    <Exhibit name="stack" row className="aspect-[21/10]" fallback={<Tiles />}>
-      <ol className="sr-only">
-        {toolStages.map((s) => (
-          <li key={s.step}>
-            {s.name}: {s.tools.join(', ')}
-          </li>
-        ))}
-      </ol>
-    </Exhibit>
+    <Tiles />
   </Section>
 )
 

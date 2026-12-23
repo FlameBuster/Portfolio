@@ -37,7 +37,6 @@ type Project = {
   name: string
   desc: string
   flow?: string
-  exhibit?: 'archive' // 3D version of `flow` on wide screens
   featured?: boolean // full-width card with the diagram and numbers instead of `flow`
   stack: string
   links?: { text: string; href: string }[]
@@ -57,7 +56,6 @@ export const projects: Project[] = [
     cadence: 'earlier',
     name: 'Earlier web work',
     desc: 'Corps Archival Museum, a digitisation app for artefacts, and a YouTube summariser using Hugging Face models.',
-    exhibit: 'archive',
     flow: 'Next.js / React → Node + Express → MongoDB',
     stack: 'Next.js · React · Node.js · MongoDB',
     links: [

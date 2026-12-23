@@ -1,7 +1,6 @@
 import { useInView, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { run } from '../content'
-import Exhibit from './Exhibit'
 import { Reveal, Section } from './Section'
 
 const HOLD = 4 // ticks to rest on the finished run before replaying
@@ -32,8 +31,9 @@ const System = () => {
   const progress = Math.round(((line + 1) / run.log.length) * 100)
 
   const flat = (
-          <div className="grid lg:grid-cols-2">
-            <ol className="scan relative m-0 list-none overflow-hidden border-line p-5 font-mono text-[12.5px] leading-[1.9] max-lg:border-b lg:border-r">
+          <div className="grid lg:grid-cols-2 world:grid-cols-1">
+            {/* in the 3D world the monitor beside the panel prints this log */}
+            <ol className="world:sr-only! scan relative m-0 list-none overflow-hidden border-line p-5 font-mono text-[12.5px] leading-[1.9] max-lg:border-b lg:border-r">
               {run.log.map((l, i) => (
                 <li key={l.text} className={`flex gap-3 transition-opacity duration-200 ${i <= line ? '' : 'opacity-0'}`}>
                   <span className="shrink-0 text-faint">{l.at}</span>
@@ -84,7 +84,7 @@ const System = () => {
   return (
     <Section id="system" path="/system" title="Inside one hourly run">
       <Reveal>
-        <div ref={ref} className="overflow-hidden rounded-[18px] border border-line bg-[#0e0916]">
+        <div ref={ref} data-step={line} className="overflow-clip rounded-[18px] border border-line bg-[#0e0916]">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3 font-mono text-xs text-faint">
             <span>pacing_run · replay with example data</span>
             {!reduced && (
@@ -94,9 +94,7 @@ const System = () => {
             )}
           </div>
           <div className="h-0.5 bg-lav transition-[width] duration-500" style={{ width: `${progress}%` }} aria-hidden="true" />
-          <Exhibit name="system" step={line} className="h-[520px]" fallback={flat}>
-            <div className="sr-only">{flat}</div>
-          </Exhibit>
+          {flat}
         </div>
       </Reveal>
     </Section>

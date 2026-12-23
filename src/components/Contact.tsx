@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { profile } from '../content'
 import { Reveal } from './Section'
-import Exhibit from './Exhibit'
 
 const Contact = () => {
   const [copied, setCopied] = useState(false)
@@ -18,7 +17,7 @@ const Contact = () => {
 
   return (
     <section id="contact" className="pt-24 pb-24 md:pt-32">
-      <Reveal className="grid slab items-center gap-8 lg:grid-cols-[minmax(0,1fr)_440px] rounded-[22px] border border-lav/25 bg-gradient-to-b from-[#1a1029] to-[#0e0916] p-[clamp(24px,5vw,56px)]">
+      <Reveal className="slab rounded-[22px] border border-lav/25 bg-gradient-to-b from-[#1a1029] to-[#0e0916] p-[clamp(24px,5vw,56px)]">
         <div className="flex flex-col gap-5">
           <div className="font-mono text-sm text-faint">$ akul --contact</div>
           <h2 className="m-0 text-[clamp(36px,5vw,56px)] leading-[1.05] font-bold tracking-[-0.04em]">Have data that needs a pipeline?</h2>
@@ -46,7 +45,6 @@ const Contact = () => {
             ))}
           </div>
         </div>
-        <Exhibit name="contact" className="h-[280px] lg:h-[420px]" />
       </Reveal>
     </section>
   )

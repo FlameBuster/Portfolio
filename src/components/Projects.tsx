@@ -2,7 +2,6 @@ import { motion } from 'motion/react'
 import { projects, roadmap } from '../content'
 import { Section } from './Section'
 import { ease } from '../ease'
-import Exhibit from './Exhibit'
 import Pipeline from './Pipeline'
 import Stats from './Stats'
 import Tilt from './Tilt'
@@ -11,12 +10,11 @@ const Flow = ({ text }: { text: string }) => <div className="lift rounded-[10px]
 
 const Projects = ({ planned = false }: { planned?: boolean }) => (
   <Section {...(planned ? { id: 'next', path: '/next', title: 'Building next, one a week' } : { id: 'pipelines', path: '/pipelines', title: "What I've built" })}>
-    <div>
-    {planned && <Exhibit name="next" row className="-mb-14 h-[340px]" />}
-    <div className={planned ? 'relative grid gap-5 md:grid-cols-2 lg:grid-cols-4' : 'flex flex-wrap gap-5'}>
+    <div className={planned ? 'grid gap-5 md:grid-cols-2 lg:grid-cols-4 world:grid-cols-2' : 'flex flex-wrap gap-5'}>
       {(planned ? roadmap : projects).map((p, i) => (
         <motion.article
           key={p.id}
+          data-part
           className={`flex ${p.featured ? 'basis-full' : 'basis-[min(360px,100%)]'} grow`}
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -35,14 +33,6 @@ const Projects = ({ planned = false }: { planned?: boolean }) => (
                 <Pipeline />
                 <Stats />
               </>
-            ) : p.exhibit ? (
-              <Exhibit name={p.exhibit} className="h-[340px]" fallback={<Flow text={p.flow!} />}>
-                {p.flow!.split(' → ').map((part) => (
-                  <div key={part} data-pin className="pin px-3.5 py-2 font-semibold whitespace-nowrap">
-                    {part}
-                  </div>
-                ))}
-              </Exhibit>
             ) : (
               <Flow text={p.flow!} />
             )}
@@ -61,7 +51,6 @@ const Projects = ({ planned = false }: { planned?: boolean }) => (
           </Tilt>
         </motion.article>
       ))}
-    </div>
     </div>
   </Section>
 )
