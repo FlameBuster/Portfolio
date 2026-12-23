@@ -246,7 +246,7 @@ export function mountDataCenter(canvas: HTMLCanvasElement, reflections: THREE.Te
   // --- one drawer per project card, in the rack nearest the details
   const places = Object.keys(stops).map((href) => {
     const section = document.querySelector(href)!
-    return { href, section, stop: stops[href], parts: [...section.querySelectorAll('[data-part]')], open: 0, part: 0 }
+    return { href, section, stop: stops[href], parts: [...section.querySelectorAll('[data-part]')], open: 0, part: 0, since: 0 }
   })
   const drawers = projects.map((_, i) => {
     const blade = (RACKS - 1) * BLADES + 5 - i * 2
@@ -330,7 +330,8 @@ export function mountDataCenter(canvas: HTMLCanvasElement, reflections: THREE.Te
     distance = Math.max(18.5, 30 / camera.aspect)
     camera.updateProjectionMatrix()
   }
-  const sizes = new ResizeObserver(resize)
+  let resized = false // resizing clears the canvas, so it waits for the next frame to be drawn over at once
+  const sizes = new ResizeObserver(() => (resized = true))
   sizes.observe(canvas)
   resize()
 
@@ -342,6 +343,7 @@ export function mountDataCenter(canvas: HTMLCanvasElement, reflections: THREE.Te
   const from = { ...pose, face: new THREE.Vector3() }
   let flight = 1 // 0 to 1; 1 = not flying
   // Scrolling tours every object in order, but a link, or going back from one, jumps the page and flies straight there.
+  let clicked = 0
   const takeOff = () => {
     Object.assign(from, pose, { face: pose.face.clone() })
     flight = 0
@@ -352,11 +354,14 @@ export function mountDataCenter(canvas: HTMLCanvasElement, reflections: THREE.Te
   document.addEventListener(
     'click',
     (e) => {
-      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && e.target instanceof Element && e.target.closest('a[href^="#"]')) takeOff()
+      const link = !e.metaKey && !e.ctrlKey && !e.shiftKey && e.target instanceof Element && e.target.closest<HTMLAnchorElement>('a[href^="#"]')
+      const top = link ? document.querySelector(link.hash)?.getBoundingClientRect().top : undefined
+      if (link) clicked = performance.now()
+      if (link && (top === undefined || Math.abs(top - 88) > 20)) takeOff() // no flight when already there
     },
     on,
   )
-  window.addEventListener('popstate', takeOff, on)
+  window.addEventListener('popstate', () => performance.now() - clicked > 100 && takeOff(), on) // link clicks fire this too
   // Tabbing into a panel that is still folded up or off screen flies to it too.
   document.addEventListener(
     'focusin',
@@ -384,8 +389,11 @@ export function mountDataCenter(canvas: HTMLCanvasElement, reflections: THREE.Te
     const dt = Math.min(gap, 50) / 1000
     time += dt
 
-    // drop to 1x pixels on machines that can't keep up
-    slow = gap > 30 && gap < 200 ? slow + 1 : Math.max(0, slow - 1)
+    if (resized) resize()
+    resized = false
+
+    // drop to 1x pixels on machines that can't keep up (a steady 33 ms is just a laptop saving power)
+    slow = gap > 40 && gap < 200 ? slow + 1 : Math.max(0, slow - 1)
     if (slow > 45 && ratio > 1) {
       ratio = 1
       slow = 0
@@ -406,7 +414,7 @@ export function mountDataCenter(canvas: HTMLCanvasElement, reflections: THREE.Te
       at += smooth(scrollY, left, arrive)
       left = Math.max(arrive, scrollY + box.bottom - innerHeight * 0.8)
     }
-    view.at += (at - view.at) * (flight < 1 ? 1 : 1 - Math.exp(-dt * 7))
+    view.at += (at - view.at) * (flight < 0.1 ? 1 : 1 - Math.exp(-dt * 7)) // a link lands at once; scrolling, even mid-flight, is smoothed
     flight = Math.min(1, flight + dt / 1.5)
     const flown = smooth(flight, 0, 1)
     if (flight > 0.7) delete document.body.dataset.flying
@@ -414,12 +422,13 @@ export function mountDataCenter(canvas: HTMLCanvasElement, reflections: THREE.Te
 
     for (const [i, p] of places.entries()) {
       p.open = smooth(1 - Math.abs(view.at - i - 1), 0.6, 1) * smooth(flight, 0.65, 1)
+      if (!p.open) p.since = time
       if (!p.open || !p.parts.length) continue
       // the part under the mouse, else the one being scrolled past, else (when they all fit on screen) each in turn
       const hovered = p.parts.findIndex((el) => el.matches(':hover'))
       const tall = p.section.clientHeight > innerHeight
       const passed = p.parts.filter((el) => el.getBoundingClientRect().top < innerHeight * 0.6).length - 1
-      const part = hovered >= 0 ? hovered : tall ? Math.max(0, passed) : Math.floor(time / 2.4) % p.parts.length
+      const part = hovered >= 0 ? hovered : tall ? Math.max(0, passed) : Math.floor((time - p.since) / 2.4) % p.parts.length
       if (part !== p.part || !p.parts[part].hasAttribute('data-open')) p.parts.forEach((el, k) => el.toggleAttribute('data-open', k === part))
       p.part = part
     }
@@ -495,7 +504,7 @@ export function mountDataCenter(canvas: HTMLCanvasElement, reflections: THREE.Te
 
     if (time - blink > 0.12) {
       blink = time
-      for (let k = 0; k < 7; k++) {
+      for (let k = 0; k < 2; k++) {
         const i = Math.floor(Math.random() * leds.count)
         leds.setColorAt(i, color.set(Math.random() < 0.3 ? 0x2b1c44 : i % 3 ? LAV : MINT))
       }
@@ -511,8 +520,9 @@ export function mountDataCenter(canvas: HTMLCanvasElement, reflections: THREE.Te
 
     renderer.render(scene, camera)
     labels.forEach((el, href) => {
+      if (dive > 0.16) return void (el.style.visibility = 'hidden')
+      el.style.visibility = ''
       el.style.opacity = `${Math.max(0, 1 - dive * 6) * smooth(flight, 0.7, 1)}`
-      el.style.visibility = dive > 0.16 ? 'hidden' : ''
       const s = spots[href]
       spot.set(s.at[0], s.label, s.at[1]).project(camera)
       el.style.transform = `translate(-50%, -50%) translate(${((spot.x + 1) / 2) * width}px, ${((1 - spot.y) / 2) * height}px)`

@@ -64,13 +64,13 @@ const HeroScene = () => {
       className={`fixed inset-0 transition-opacity duration-1000 ${state === 'ready' ? '' : 'opacity-0'}`}
     >
       <canvas ref={canvas} className="absolute inset-0 size-full" aria-hidden="true" />
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,transparent_34%,#0c0813_50%)] opacity-0" />
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,transparent_34%,#0c0813_50%)] opacity-0 will-change-[opacity]" />
       <nav aria-label="Data centre map">
         {links.map(([href, text]) => (
           <a
             key={href}
             href={href}
-            className="absolute top-0 left-0 rounded-full border border-white/20 bg-[#0e0916cc] px-3 py-1.5 font-mono text-[11px] whitespace-nowrap text-ink no-underline transition-colors hover:border-mint data-hot:border-mint data-hot:text-mint sm:text-xs"
+            className="absolute top-0 left-0 rounded-full will-change-transform border border-white/20 bg-[#0e0916cc] px-3 py-1.5 font-mono text-[11px] whitespace-nowrap text-ink no-underline transition-colors hover:border-mint data-hot:border-mint data-hot:text-mint sm:text-xs"
           >
             {text}
           </a>

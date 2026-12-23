@@ -8,10 +8,9 @@ const bars = [40, 55, 48, 70, 66, 84, 100]
 function Connector({ delay, mint = false, down = false }: { delay: number; mint?: boolean; down?: boolean }) {
   return (
     <div className={`relative mx-auto h-8 w-0.5 bg-line ${down ? 'col-span-full' : 'lg:mx-1 lg:h-0.5 lg:w-auto'}`} aria-hidden="true">
-      <span
-        className={`packet absolute size-2 rounded-full ${down ? 'lg:top-auto! lg:-left-[3px]! lg:[animation-name:flow-y]!' : ''} ${mint ? 'bg-mint shadow-[0_0_12px_#7ee0b3]' : 'bg-lav shadow-[0_0_12px_#a363ff]'}`}
-        style={{ animationDelay: `${delay}s` }}
-      />
+      <span className={`packet absolute inset-0 ${down ? 'lg:[animation-name:flow-y]!' : ''}`} style={{ animationDelay: `${delay}s` }}>
+        <span className={`absolute -top-[3px] -left-[3px] size-2 rounded-full ${mint ? 'bg-mint shadow-[0_0_12px_#7ee0b3]' : 'bg-lav shadow-[0_0_12px_#a363ff]'}`} />
+      </span>
     </div>
   )
 }

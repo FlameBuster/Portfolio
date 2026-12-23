@@ -66,19 +66,19 @@ export const projects: Project[] = [
 ]
 
 // Replay in the /system section. Every id and amount is made up.
-type Line = { at: string; step?: string; level: 'info' | 'warn' | 'ok'; text: string }
+type Line = { at: string; step?: string; level: 'info' | 'warn' | 'ok'; text: string; note: string }
 export const run: { log: Line[]; rows: { id: string; plan: number; spend: number }[] } = {
   log: [
-    { at: '09:10:00', level: 'info', text: 'cron fired, starting pacing_run' },
-    { at: '09:10:02', level: 'info', text: 'extract  bid manager report requested' },
-    { at: '09:10:09', level: 'warn', text: 'extract  429 rate limited, retry in 4s' },
-    { at: '09:10:14', step: 'extract', level: 'info', text: 'extract  5 rows received' },
-    { at: '09:10:15', step: 'plan', level: 'info', text: 'join     budget sheet matched 5 of 5' },
-    { at: '09:10:16', step: 'score', level: 'info', text: 'score    pace = spend / plan' },
-    { at: '09:10:16', level: 'warn', text: 'alert    2 line items off plan' },
-    { at: '09:10:17', level: 'info', text: 'guard    client sheet is read-only, skipped' },
-    { at: '09:10:18', step: 'load', level: 'info', text: 'load     5 rows committed' },
-    { at: '09:10:18', level: 'ok', text: 'done     next run 10:10' },
+    { at: '09:10:00', level: 'info', text: 'cron fired, starting pacing_run', note: 'The scheduled job starts on its own, as it does every hour.' },
+    { at: '09:10:02', level: 'info', text: 'extract  bid manager report requested', note: "It asks Google's ad platform, DV360, how much each ad line has spent." },
+    { at: '09:10:09', level: 'warn', text: 'extract  429 rate limited, retry in 4s', note: 'DV360 says “too many requests”, so it waits 4 seconds and tries again.' },
+    { at: '09:10:14', step: 'extract', level: 'info', text: 'extract  5 rows received', note: 'The spend figures arrive.' },
+    { at: '09:10:15', step: 'plan', level: 'info', text: 'join     budget sheet matched 5 of 5', note: 'Each ad line is matched to its planned budget.' },
+    { at: '09:10:16', step: 'score', level: 'info', text: 'score    pace = spend / plan', note: 'Spend against plan: under 90% is behind, over 110% is too fast.' },
+    { at: '09:10:16', level: 'warn', text: 'alert    2 line items off plan', note: 'Two ad lines are off plan, so an alert is raised.' },
+    { at: '09:10:17', level: 'info', text: 'guard    client sheet is read-only, skipped', note: "The client's own sheet is protected, so the job never changes it." },
+    { at: '09:10:18', step: 'load', level: 'info', text: 'load     5 rows committed', note: 'The results are saved, ready for the dashboard.' },
+    { at: '09:10:18', level: 'ok', text: 'done     next run 10:10', note: 'Finished in 18 seconds. The next run starts in an hour.' },
   ],
   rows: [
     { id: 'li_1042', plan: 120000, spend: 118400 },

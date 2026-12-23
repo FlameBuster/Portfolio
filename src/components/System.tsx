@@ -22,7 +22,7 @@ const System = () => {
 
   useEffect(() => {
     if (reduced || !inView || !playing) return
-    const timer = setInterval(() => setTick((t) => (t + 1) % (run.log.length + HOLD)), 850)
+    const timer = setInterval(() => setTick((t) => (t + 1) % (run.log.length + HOLD)), 1800) // slow enough to read each note
     return () => clearInterval(timer)
   }, [reduced, inView, playing])
 
@@ -49,6 +49,8 @@ const System = () => {
                 <span className="text-lav">table: pacing_hourly</span>
                 <span className={done('load') ? 'text-mint' : 'text-faint'}>{done('load') ? '● committed' : '○ staging'}</span>
               </div>
+              <div className="relative">
+              {!done('extract') && <div className="absolute inset-x-0 top-1/2 text-center font-mono text-[13px] text-dim">waiting for data…</div>}
               <table className="w-full border-collapse text-left font-mono text-[12.5px] tabular-nums">
                 <thead className="text-faint">
                   <tr>
@@ -77,6 +79,7 @@ const System = () => {
                   })}
                 </tbody>
               </table>
+              </div>
             </div>
           </div>
   )
@@ -84,6 +87,7 @@ const System = () => {
   return (
     <Section id="system" path="/system" title="Inside one hourly run">
       <Reveal>
+        <p className="mt-0 mb-5 max-w-[60ch] text-dim">Every hour, this job checks whether each ad is spending its budget at the right speed, and flags the ones that aren't.</p>
         <div ref={ref} data-step={line} className="overflow-clip rounded-[18px] border border-line bg-[#0e0916]">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3 font-mono text-xs text-faint">
             <span>pacing_run · replay with example data</span>
@@ -94,6 +98,7 @@ const System = () => {
             )}
           </div>
           <div className="h-0.5 bg-lav transition-[width] duration-500" style={{ width: `${progress}%` }} aria-hidden="true" />
+          <p className="m-0 min-h-24 border-b border-line px-5 py-3 text-[15px] leading-6 text-ink sm:min-h-0">{run.log[line].note}</p>
           {flat}
         </div>
       </Reveal>

@@ -52,8 +52,8 @@ button:focus-visible {
 @keyframes type { from { width: 0; } }
 @keyframes blink { 50% { opacity: 0; } }
 @keyframes pulse { 50% { box-shadow: 0 0 0 6px #7ee0b31a; } }
-@keyframes flow-x { from { left: 0; opacity: 0; } 12%, 88% { opacity: 1; } to { left: 100%; opacity: 0; } }
-@keyframes flow-y { from { top: 0; opacity: 0; } 12%, 88% { opacity: 1; } to { top: 100%; opacity: 0; } }
+@keyframes flow-x { from { transform: none; opacity: 0; } 12%, 88% { opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+@keyframes flow-y { from { transform: none; opacity: 0; } 12%, 88% { opacity: 1; } to { transform: translateY(100%); opacity: 0; } }
 @keyframes float { 50% { transform: translateZ(9px); } }
 @keyframes scan { to { transform: translateY(434%); } }
 @keyframes pulse-x { from { transform: translateX(-20vw); } to { transform: translateX(110vw); } }
@@ -65,9 +65,9 @@ button:focus-visible {
 .live-dot { animation: pulse 2s ease-in-out infinite; }
 
 /* Packets ride the connector: down on phones, across from lg up. */
-.packet { animation: flow-y 2.4s linear infinite; left: -3px; }
+.packet { animation: flow-y 2.4s linear infinite; }
 @media (min-width: 1024px) {
-  .packet { animation-name: flow-x; top: -3px; left: auto; }
+  .packet { animation-name: flow-x; }
 }
 .paused .packet { animation-play-state: paused; }
 
