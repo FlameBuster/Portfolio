@@ -21,16 +21,16 @@ function Counter({ value }: { value: number }) {
   }, [inView, reduced, value])
 
   return (
-    <div ref={ref} className="font-mono text-[44px] tracking-[-0.03em] tabular-nums">
+    <div ref={ref} className="carved font-mono text-[56px] leading-tight font-semibold tracking-[-0.03em] tabular-nums">
       {reduced ? value : shown}
     </div>
   )
 }
 
 const Stats = () => (
-  <div className="grid md:grid-cols-3 gap-px overflow-hidden rounded-2xl border border-line bg-line">
+  <div className="mb-3 grid gap-x-4 gap-y-6 md:grid-cols-3">
     {stats.map((s, i) => (
-      <Reveal key={s.label} delay={0.1 + i * 0.06} className="bg-[#0e0916] p-5">
+      <Reveal key={s.label} delay={0.1 + i * 0.06} className="slab rounded-2xl border border-lav/30 bg-gradient-to-b from-[#21153a] to-[#150e22] p-5">
         <Counter value={s.value} />
         <div className="text-sm text-dim">{s.label}</div>
       </Reveal>

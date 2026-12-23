@@ -1,0 +1,75 @@
+import { useInView, useReducedMotion } from 'motion/react'
+import { useEffect, useRef, useState } from 'react'
+import { idle, useWide } from '../device'
+import Warehouse from './Warehouse'
+
+const links = [
+  ['#pipelines', 'Pipelines'],
+  ['#system', 'Live run'],
+  ['#stack', 'Stack'],
+  ['#experience', 'Experience'],
+  ['#contact', 'Contact'],
+]
+
+// Three.js data centre whose objects link to the sections. Falls back to the CSS stack on small screens, when motion is
+// reduced, data saver is on, or WebGL is missing, fails or crashes.
+const HeroScene = () => {
+  const box = useRef<HTMLDivElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const reduced = useReducedMotion()
+  const inView = useInView(box, { amount: 0.7, initial: true })
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
+  const saveData = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData
+  const wide = useWide()
+  const plain = !wide || reduced || saveData || state === 'failed'
+
+  useEffect(() => {
+    if (plain) return
+    let stop: (() => void) | undefined
+    let gone = false
+    idle()
+      .then(() => (gone ? undefined : import('../dataCenter')))
+      .then(async (scene) => {
+        const reflections = await scene?.loadReflections()
+        if (!scene || !reflections || gone || !canvas.current || !box.current) return
+        const labels = new Map([...box.current.querySelectorAll('a')].map((a) => [a.hash, a]))
+        stop = scene.mountDataCenter(canvas.current, reflections, labels, () => setState('ready'), () => setState('failed'))
+      })
+      .catch(() => setState('failed'))
+    return () => {
+      gone = true
+      stop?.()
+    }
+  }, [plain])
+
+  if (plain) {
+    return (
+      <div className="flex items-center lg:absolute lg:inset-y-0 lg:right-0 lg:w-[42%]">
+        <Warehouse />
+      </div>
+    )
+  }
+
+  return (
+    <div
+      ref={box}
+      data-menu={(state === 'ready' && inView) || undefined}
+      className={`relative left-1/2 h-[420px] w-screen -translate-x-1/2 transition-opacity duration-1000 sm:h-[520px] lg:absolute lg:inset-y-0 lg:h-full ${state === 'ready' ? '' : 'opacity-0'}`}
+    >
+      <canvas ref={canvas} className="absolute inset-0 size-full" aria-hidden="true" />
+      <nav aria-label="Data centre map">
+        {links.map(([href, text]) => (
+          <a
+            key={href}
+            href={href}
+            className="absolute top-0 left-0 rounded-full border border-white/20 bg-[#0e0916cc] px-3 py-1.5 font-mono text-[11px] whitespace-nowrap text-ink no-underline transition-colors hover:border-mint data-hot:border-mint data-hot:text-mint sm:text-xs"
+          >
+            {text}
+          </a>
+        ))}
+      </nav>
+    </div>
+  )
+}
+
+export default HeroScene

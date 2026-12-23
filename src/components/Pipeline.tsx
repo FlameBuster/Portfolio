@@ -2,6 +2,7 @@ import { motion, useInView } from 'motion/react'
 import { useRef } from 'react'
 import { sources, stages } from '../content'
 import { ease } from '../ease'
+import Exhibit from './Exhibit'
 
 const bars = [40, 55, 48, 70, 66, 84, 100]
 
@@ -18,7 +19,7 @@ function Connector({ delay, mint = false }: { delay: number; mint?: boolean }) {
 
 function Stage({ tag, name, note }: { tag: string; name: string; note: string }) {
   return (
-    <div className="rounded-2xl border border-white/12 bg-panel p-4">
+    <div className="lift rounded-2xl border border-white/12 bg-panel p-4 [--z:36px]">
       <div className="font-mono text-xs text-lav">{tag}</div>
       <div className="mt-1.5 font-semibold">{name}</div>
       <div className="text-[13px] text-dim">{note}</div>
@@ -26,8 +27,8 @@ function Stage({ tag, name, note }: { tag: string; name: string; note: string })
   )
 }
 
-// Sources → Extract → Transform → Load → Dashboard, with packets looping along the lines.
-const Pipeline = () => {
+// Flat version for narrow screens, where the 3D labels would not fit, and for browsers without WebGL.
+const FlatPipeline = () => {
   const ref = useRef<HTMLDivElement>(null)
   const inView = useInView(ref)
 
@@ -36,7 +37,7 @@ const Pipeline = () => {
       ref={ref}
       role="group"
       aria-label="How this pipeline runs"
-      className={inView ? 'py-3' : 'paused py-3'}
+      className={`py-3 ${inView ? '' : 'paused'}`}
     >
       <div className="grid grid-cols-1 items-center lg:grid-cols-[1.1fr_.5fr_1fr_.5fr_1fr_.5fr_1fr_.5fr_1.3fr]">
         <div className="flex flex-col gap-2.5 font-mono text-[13px]">
@@ -54,7 +55,7 @@ const Pipeline = () => {
           </div>
         ))}
         <Connector delay={1.8} mint />
-        <div className="rounded-2xl border border-lav/35 bg-gradient-to-b from-[#1d1230] to-panel p-4">
+        <div className="lift [--z:60px] rounded-2xl border border-lav/35 bg-gradient-to-b from-[#1d1230] to-panel p-4">
           <div className="font-mono text-xs text-mint">DASHBOARD</div>
           <div className="mt-1.5 mb-3 font-semibold">Planned vs achieved</div>
           <div className="flex h-16 items-end gap-1.5" aria-hidden="true">
@@ -75,5 +76,27 @@ const Pipeline = () => {
     </div>
   )
 }
+
+const pin = 'pin whitespace-nowrap'
+
+// Sources → Extract → Transform → Load → Dashboard, as a 3D machine with packets running through it.
+const Pipeline = () => (
+      <Exhibit name="pipelines" className="h-[470px]" fallback={<FlatPipeline />}>
+        <div role="group" aria-label="How this pipeline runs">
+          {sources.map((s) => (
+            <div key={s} data-pin className={`${pin} px-2.5 py-1 font-mono text-xs`}>
+              {s}
+            </div>
+          ))}
+          {[...stages, { tag: 'DASHBOARD', name: 'Planned vs achieved', note: '' }].map((s) => (
+            <div key={s.tag} data-pin className={`${pin} px-2.5 py-2 xl:px-3.5`}>
+              <div className={`font-mono text-xs ${s.note ? 'text-lav' : 'text-mint'}`}>{s.tag}</div>
+              <div className="mt-0.5 font-semibold">{s.name}</div>
+              {s.note && <div className="text-[13px] text-dim max-xl:hidden">{s.note}</div>}
+            </div>
+          ))}
+        </div>
+      </Exhibit>
+)
 
 export default Pipeline

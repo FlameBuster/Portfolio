@@ -1,5 +1,7 @@
 import { about, profile } from '../content'
 import { Reveal } from './Section'
+import Exhibit from './Exhibit'
+import Tilt from './Tilt'
 
 const record: [string, string | string[]][] = [
   ['name', profile.name],
@@ -22,6 +24,14 @@ const About = () => (
       ))}
     </Reveal>
     <Reveal delay={0.1}>
+      <Exhibit name="about" className="mb-4 h-[280px] sm:h-[380px]">
+        {['basketball', 'badminton', 'gym'].map((hobby) => (
+          <div key={hobby} data-pin className="pin px-2.5 py-1 font-mono text-xs">
+            {hobby}
+          </div>
+        ))}
+      </Exhibit>
+      <Tilt className="rounded-[18px]">
       <pre className="m-0 rounded-[18px] border border-line bg-panel p-6 font-mono text-sm leading-[1.8] whitespace-pre-wrap text-dim">
         {'{\n'}
         {record.map(([k, v], i) => (
@@ -46,6 +56,7 @@ const About = () => (
         ))}
         {'}'}
       </pre>
+      </Tilt>
     </Reveal>
   </section>
 )

@@ -1,13 +1,13 @@
 const links = ['Pipelines', 'Stack', 'About', 'Contact']
 
 const Navbar = () => (
-  <header className="sticky top-0 z-10 border-b border-white/8 bg-[#0d0816eb] backdrop-blur">
+  <header className="sticky top-0 z-10 border-b border-white/8 bg-[#0d0816f2]">
     <div className="mx-auto flex min-h-[72px] max-w-[1240px] flex-wrap items-center justify-between gap-4 px-6 py-3">
       <a href="#top" className="flex items-center gap-2.5 font-mono text-[15px] text-ink no-underline">
         <span className="size-2.5 rounded-[3px] bg-lav shadow-[0_0_14px_#a363ff]" aria-hidden="true" />
         akul.rajeevan
       </a>
-      <nav aria-label="Primary" className="flex flex-wrap gap-7 text-[15px] font-medium">
+      <nav aria-label="Primary" className="site-links flex flex-wrap gap-7 text-[15px] font-medium">
         {links.map((l) => (
           <a key={l} href={`#${l.toLowerCase()}`} className="text-dim no-underline transition-colors hover:text-ink">
             {l}

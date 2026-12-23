@@ -37,6 +37,7 @@ type Project = {
   name: string
   desc: string
   flow?: string
+  exhibit?: 'archive' // 3D version of `flow` on wide screens
   featured?: boolean // full-width card with the diagram and numbers instead of `flow`
   stack: string
   links?: { text: string; href: string }[]
@@ -56,6 +57,7 @@ export const projects: Project[] = [
     cadence: 'earlier',
     name: 'Earlier web work',
     desc: 'Corps Archival Museum, a digitisation app for artefacts, and a YouTube summariser using Hugging Face models.',
+    exhibit: 'archive',
     flow: 'Next.js / React → Node + Express → MongoDB',
     stack: 'Next.js · React · Node.js · MongoDB',
     links: [
@@ -64,6 +66,30 @@ export const projects: Project[] = [
     ],
   },
 ]
+
+// Replay in the /system section. Every id and amount is made up.
+type Line = { at: string; step?: string; level: 'info' | 'warn' | 'ok'; text: string }
+export const run: { log: Line[]; rows: { id: string; plan: number; spend: number }[] } = {
+  log: [
+    { at: '09:10:00', level: 'info', text: 'cron fired, starting pacing_run' },
+    { at: '09:10:02', level: 'info', text: 'extract  bid manager report requested' },
+    { at: '09:10:09', level: 'warn', text: 'extract  429 rate limited, retry in 4s' },
+    { at: '09:10:14', step: 'extract', level: 'info', text: 'extract  5 rows received' },
+    { at: '09:10:15', step: 'plan', level: 'info', text: 'join     budget sheet matched 5 of 5' },
+    { at: '09:10:16', step: 'score', level: 'info', text: 'score    pace = spend / plan' },
+    { at: '09:10:16', level: 'warn', text: 'alert    2 line items off plan' },
+    { at: '09:10:17', level: 'info', text: 'guard    client sheet is read-only, skipped' },
+    { at: '09:10:18', step: 'load', level: 'info', text: 'load     5 rows committed' },
+    { at: '09:10:18', level: 'ok', text: 'done     next run 10:10' },
+  ],
+  rows: [
+    { id: 'li_1042', plan: 120000, spend: 118400 },
+    { id: 'li_1043', plan: 80000, spend: 61200 },
+    { id: 'li_1051', plan: 45000, spend: 51300 },
+    { id: 'li_1058', plan: 60000, spend: 59100 },
+    { id: 'li_1060', plan: 95000, spend: 96900 },
+  ],
+}
 
 // Not built yet. When one ships, move it into `projects` with its repo link.
 export const roadmap: Project[] = [

@@ -11,6 +11,8 @@
   --color-lav: #c59bff;
   --color-lav-soft: #d8c2ff;
   --color-mint: #7ee0b3;
+  --color-amber: #ffc777;
+  --color-rose: #ff9db0;
   --color-line: #ffffff1e;
   --font-sans: 'Geist Variable', -apple-system, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, Menlo, monospace;
@@ -35,6 +37,7 @@ body {
 /* Slide-in animations start off-screen; clip, unlike hidden, keeps the sticky header working. */
 #root {
   overflow-x: clip;
+  isolation: isolate; /* keeps the circuit backdrop above the body gradient */
 }
 
 a:focus-visible,
@@ -49,7 +52,11 @@ button:focus-visible {
 @keyframes pulse { 50% { box-shadow: 0 0 0 6px #7ee0b31a; } }
 @keyframes flow-x { from { left: 0; opacity: 0; } 12%, 88% { opacity: 1; } to { left: 100%; opacity: 0; } }
 @keyframes flow-y { from { top: 0; opacity: 0; } 12%, 88% { opacity: 1; } to { top: 100%; opacity: 0; } }
-@keyframes sweep { from { transform: translateX(-120%); } to { transform: translateX(260%); } }
+@keyframes float { 50% { transform: translateZ(9px); } }
+@keyframes scan { to { transform: translateY(434%); } }
+@keyframes pulse-x { from { transform: translateX(-20vw); } to { transform: translateX(110vw); } }
+@keyframes pulse-y { from { transform: translateY(-20vh); } to { transform: translateY(110vh); } }
+@keyframes rise { from { transform: translateZ(24px); opacity: 0; } 12%, 88% { opacity: 1; } to { transform: translateZ(200px); opacity: 0; } }
 
 .typed { animation: type 1.6s steps(22) 0.2s backwards; }
 .caret { animation: blink 1s steps(1) infinite; }
@@ -62,19 +69,95 @@ button:focus-visible {
 }
 .paused .packet { animation-play-state: paused; }
 
-.card { position: relative; overflow: hidden; }
+/* Tilting cards: a soft light follows the mouse, and parts marked `lift` slide with it to look raised.
+   No preserve-3d here: real depth lets the browser sort a card in front of its own contents. */
+.card { position: relative; }
+/* Text label attached to a 3D object. */
+.pin { pointer-events: none; position: absolute; top: 0; left: 0; border: 1px solid #ffffff26; border-radius: 12px; background: #0e0916e0; text-align: center; }
+/* Solid thickness: a stack of hard shadows reads as the block's side. */
+.card, .slab { box-shadow: 0 1px 0 #3b2a5c, 0 2px 0 #35264f, 0 4px 0 #2e2146, 0 6px 0 #261b3a, 0 8px 0 #1e152e, 0 22px 34px -8px #000c; }
+.carved { color: #efe5ff; text-shadow: 1px 1px 0 #a77be6, 2px 2px 0 #9468d6, 3px 3px 0 #8056c0, 4px 4px 0 #6b45a6, 5px 5px 0 #57378a, 9px 12px 14px #000a; }
 .card::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
-  width: 40%;
-  background: linear-gradient(100deg, transparent, #ffffff0d, transparent);
-  transform: translateX(-120%);
+  border-radius: inherit;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), #c59bff24, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s;
   pointer-events: none;
 }
-.card:hover::after { animation: sweep 1s var(--ease-out-soft); }
+.lift { transition: transform 0.45s var(--ease-out-soft); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card:hover::after { opacity: 1; }
+  .card:hover .lift { transform: translate(calc(var(--px, 0) * var(--z, 28px) * 0.5), calc(var(--py, 0) * var(--z, 28px) * 0.5)) scale(1.02); }
+}
+
+/* Hero scene */
+.scene { perspective: 1100px; }
+.solid { transform-style: preserve-3d; }
+.box { position: relative; transform-style: preserve-3d; }
+.box > span { position: absolute; border: 1px solid var(--edge); background: var(--face); }
+.box > .top { inset: 0; }
+.box > .front { left: 0; right: 0; bottom: 0; transform-origin: bottom; transform: rotateX(-90deg); filter: brightness(0.8); padding-left: 10px; font: 12px/22px var(--font-mono); color: var(--color-ink); white-space: nowrap; }
+.box > .left { top: 0; bottom: 0; left: 0; transform-origin: left; transform: rotateY(-90deg); filter: brightness(0.6); }
+.slab-0 { --face: #2b1c44; --edge: #6b4a9c; }
+.slab-1 { --face: #432970; --edge: #8f66cc; }
+.slab-2 { --face: #5f3b9e; --edge: #c59bff; }
+.bar { --face: #a77be6; --edge: #d8c2ff; }
+.bar-mint { --face: #7ee0b3; --edge: #c9f7e1; }
+/* table rows and columns on each slab */
+.wire { --face: #c59bff14; --edge: #c59bff; }
+.wire > span { border-style: dashed; }
+[class*="slab-"] > .top { background: linear-gradient(#ffffff1c 1px, transparent 1px) 0 0 / 100% 23px, linear-gradient(90deg, #ffffff1c 1px, transparent 1px) 0 0 / 57px 100%, var(--face); }
+.floor { position: absolute; inset: -40%; background: radial-gradient(circle, #a363ff55, transparent 65%); transform: translateZ(-50px); }
+.float { animation: float 5.6s ease-in-out infinite; }
+.riser { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: var(--color-mint); box-shadow: 0 0 16px 3px var(--color-mint); opacity: 0; }
+.riser { animation: rise 3.2s linear infinite; }
+.paused .float, .paused .riser { animation-play-state: paused; }
+
+/* On wide screens the 3D scene is the menu, so the bar's links wait until it scrolls away. Keyboard focus brings them back. */
+.site-links { transition: opacity 0.35s; }
+@media (min-width: 1024px) {
+  body:has([data-menu]) .site-links:not(:focus-within) { opacity: 0; pointer-events: none; }
+}
+
+/* Section objects fade out at the sides and bottom instead of ending in a hard edge. */
+.exhibit { mask: linear-gradient(90deg, transparent, #000 var(--side, 6%), #000 calc(100% - var(--side, 6%)), transparent), linear-gradient(#000 78%, transparent); mask-composite: intersect; }
+
+/* Raised key that presses down. */
+.key { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #c59bff59; border-radius: 12px; background: linear-gradient(#33215a, #21153a); color: var(--color-ink); text-decoration: none; box-shadow: 0 6px 0 #150c26, 0 6px 0 1px #c59bff40, 0 14px 18px -4px #000a; transition: transform 0.12s, box-shadow 0.12s; }
+.key:hover { transform: translateY(2px); box-shadow: 0 4px 0 #150c26, 0 4px 0 1px #c59bff80, 0 10px 14px -4px #000a; }
+.key:active { transform: translateY(6px); box-shadow: 0 0 0 #150c26, 0 0 0 1px #c59bff80; }
+
+/* Sections swing up out of the distance as they scroll in and tip away as they leave. The browser drives this
+   from the scroll position; ones without support (Firefox) just scroll. It moves the blocks inside each section,
+   never the section itself, so links still land in the right place. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main > section > * {
+      animation: swing-in linear both, tip-away linear forwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry min(100%, 480px), exit max(0%, 100% - 420px) exit 100%;
+    }
+  }
+}
+@keyframes swing-in { from { transform-origin: 50% 0; transform: perspective(1200px) rotateX(-32deg) translateZ(-220px); opacity: 0; } to { transform-origin: 50% 0; transform: perspective(1200px); opacity: 1; } }
+@keyframes tip-away { from { transform-origin: 50% 100%; transform: perspective(1200px); opacity: 1; } to { transform-origin: 50% 100%; transform: perspective(1200px) rotateX(32deg) translateZ(-220px); opacity: 0; } }
+
+/* Run replay */
+.cell { opacity: 0; transform: translateX(-10px); background: #7ee0b326; transition: opacity 0.3s, transform 0.3s, background 1.2s 0.3s; }
+.cell-in { opacity: 1; transform: none; background: transparent; }
+.scan::after { content: ""; position: absolute; inset: 0; top: -30%; height: 30%; background: linear-gradient(transparent, #c59bff12); pointer-events: none; animation: scan 5s linear infinite; }
+
+/* Circuit backdrop: a faint 64px grid with light running along its lines. */
+.circuit { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: linear-gradient(#ffffff09 1px, transparent 1px) 0 0 / 64px 64px, linear-gradient(90deg, #ffffff09 1px, transparent 1px) 0 0 / 64px 64px; }
+.circuit > span { position: absolute; }
+.circuit > .x { left: 0; width: 140px; height: 1px; background: linear-gradient(90deg, transparent, var(--color-lav)); animation: pulse-x 9s linear infinite backwards; }
+.circuit > .y { top: 0; width: 1px; height: 140px; background: linear-gradient(transparent, var(--color-mint)); animation: pulse-y 11s linear infinite backwards; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .circuit > span { display: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
