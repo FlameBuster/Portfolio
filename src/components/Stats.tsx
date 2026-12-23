@@ -22,7 +22,8 @@ function Counter({ value }: { value: number }) {
 
   return (
     <div ref={ref} className="carved font-mono text-[56px] leading-tight font-semibold tracking-[-0.03em] tabular-nums">
-      {reduced ? value : shown}
+      <span aria-hidden="true">{reduced ? value : shown}</span>
+      <span className="sr-only">{value}</span>
     </div>
   )
 }

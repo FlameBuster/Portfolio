@@ -41,7 +41,7 @@ const Projects = ({ planned = false }: { planned?: boolean }) => (
               {p.links && (
                 <span className="flex gap-4">
                   {p.links.map((l) => (
-                    <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="text-lav-soft hover:text-ink">
+                    <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="-my-3 py-3 text-lav-soft hover:text-ink">
                       {l.text} ↗
                     </a>
                   ))}

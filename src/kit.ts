@@ -18,20 +18,20 @@ export function add(parent: THREE.Object3D, geometry: THREE.BufferGeometry, mate
   return mesh
 }
 
-export function createRenderer(canvas?: HTMLCanvasElement) {
+export function createRenderer(canvas: HTMLCanvasElement) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' })
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.15
   return renderer
 }
 
-export function addLights(scene: THREE.Scene, mintZ = 0.2) {
+export function addLights(scene: THREE.Scene) {
   const key = new THREE.DirectionalLight(0xe9dcff, 2.6)
   key.position.set(-4, 9, 5)
   const violet = new THREE.PointLight(0xa363ff, 40, 14)
   violet.position.set(-3.5, 3.5, 2.5)
   const mint = new THREE.PointLight(MINT, 22, 10)
-  mint.position.set(4, 2.6, mintZ)
+  mint.position.set(4, 2.6, 0.2)
   scene.add(key, violet, mint, new THREE.HemisphereLight(0xb79cff, 0x0c0813, 0.5))
 }
 

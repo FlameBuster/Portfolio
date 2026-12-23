@@ -114,10 +114,14 @@ export function mountDataCenter(canvas: HTMLCanvasElement, reflections: THREE.Te
 
   // --- experience: rising steps
   const steps = group('#experience')
-  for (let i = 0; i < 4; i++) {
-    const h = 0.28 + i * 0.3
-    add(steps, new RoundedBoxGeometry(0.42, h, 0.8, 2, 0.03), i === 3 ? chrome : metal, -0.66 + i * 0.44, h / 2)
-    add(steps, new THREE.BoxGeometry(0.38, 0.02, 0.74), i === 3 ? mintGlow : lavGlow, -0.66 + i * 0.44, h + 0.01)
+  const top = experience.length - 1
+  const tread = 1.76 / experience.length // the staircase keeps its size, however many jobs there are
+  const stepX = (i: number) => (i + 0.5) * tread - 0.88
+  const stepY = (i: number) => 1.18 - (top - i) * (0.9 / Math.max(1, top))
+  for (let i = 0; i <= top; i++) {
+    const h = stepY(i)
+    add(steps, new RoundedBoxGeometry(tread - 0.02, h, 0.8, 2, 0.03), i === top ? chrome : metal, stepX(i), h / 2)
+    add(steps, new THREE.BoxGeometry(tread - 0.06, 0.02, 0.74), i === top ? mintGlow : lavGlow, stepX(i), h + 0.01)
   }
 
   const marble = piece(steps) // rests on the step of the job being read
@@ -249,7 +253,7 @@ export function mountDataCenter(canvas: HTMLCanvasElement, reflections: THREE.Te
     return { href, section, stop: stops[href], parts: [...section.querySelectorAll('[data-part]')], open: 0, part: 0, since: 0 }
   })
   const drawers = projects.map((_, i) => {
-    const blade = (RACKS - 1) * BLADES + 5 - i * 2
+    const blade = (RACKS - 1) * BLADES + ((5 + i * 7) % BLADES) // every blade of the rack once, starting near the middle
     const y = 0.3 + (blade % BLADES) * 0.29
     const light = add(scene, new RoundedBoxGeometry(0.84, 0.03, 0.02, 1, 0.008), mintGlow, spots['#pipelines'].at[0] + 1.16, y - 0.09, 0)
     return { blade, y, light, open: 0 }
@@ -345,6 +349,7 @@ export function mountDataCenter(canvas: HTMLCanvasElement, reflections: THREE.Te
   // Scrolling tours every object in order, but a link, or going back from one, jumps the page and flies straight there.
   let clicked = 0
   const takeOff = () => {
+    if (!last) return // not drawing yet, so nothing would bring the text back
     Object.assign(from, pose, { face: pose.face.clone() })
     flight = 0
     document.body.dataset.flying = ''
@@ -384,10 +389,11 @@ export function mountDataCenter(canvas: HTMLCanvasElement, reflections: THREE.Te
   let blink = 0
   let slow = 0
   const frame = (now: number) => {
+    const first = !last
     const gap = last ? now - last : 16
     last = now
     const dt = Math.min(gap, 50) / 1000
-    time += dt
+    if (!document.body.hasAttribute('data-frozen')) time += dt // the pause button stops every loop, not the camera
 
     if (resized) resize()
     resized = false
@@ -414,7 +420,7 @@ export function mountDataCenter(canvas: HTMLCanvasElement, reflections: THREE.Te
       at += smooth(scrollY, left, arrive)
       left = Math.max(arrive, scrollY + box.bottom - innerHeight * 0.8)
     }
-    view.at += (at - view.at) * (flight < 0.1 ? 1 : 1 - Math.exp(-dt * 7)) // a link lands at once; scrolling, even mid-flight, is smoothed
+    view.at += (at - view.at) * (first || flight < 0.1 ? 1 : 1 - Math.exp(-dt * 7)) // a link lands at once; scrolling, even mid-flight, is smoothed
     flight = Math.min(1, flight + dt / 1.5)
     const flown = smooth(flight, 0, 1)
     if (flight > 0.7) delete document.body.dataset.flying
@@ -452,10 +458,10 @@ export function mountDataCenter(canvas: HTMLCanvasElement, reflections: THREE.Te
     ball.position.y = 0.93 + hop * 0.3
     ball.rotation.set(time * 0.6 * deskAt.open, time * 0.4, 0)
     racket.rotation.z = -0.25 - Math.sin(time * 1.5) * 0.15 * deskAt.open
-    const step = experience.length - 1 - stepsAt.part
-    marble.position.x += (-0.66 + step * 0.44 - marble.position.x) * ease
-    const along = (marble.position.x + 0.66) / 0.44
-    marble.position.y = mix(marble.position.y, 0.28 + step * 0.3 + 0.15, ease) + Math.abs(step - along) * 0.05
+    const step = top - stepsAt.part
+    marble.position.x += (stepX(step) - marble.position.x) * ease
+    const along = (marble.position.x + 0.88) / tread - 0.5
+    marble.position.y = mix(marble.position.y, stepY(step) + 0.15, ease) + Math.abs(step - along) * 0.05
     for (const [from, to] of moving) {
       to.position.copy(from.position)
       to.quaternion.copy(from.quaternion)
@@ -509,10 +515,10 @@ export function mountDataCenter(canvas: HTMLCanvasElement, reflections: THREE.Te
         leds.setColorAt(i, color.set(Math.random() < 0.3 ? 0x2b1c44 : i % 3 ? LAV : MINT))
       }
       leds.instanceColor!.needsUpdate = true
-      // in step with the replay while that section is open
-      const lines = systemAt.open ? Number(systemAt.section.querySelector<HTMLElement>('[data-step]')?.dataset.step) + 1 : (Math.floor(time / 0.85) % (run.log.length + 4)) + 1
-      if (lines !== consoleGroup.userData.lines) print((consoleGroup.userData.lines = lines))
     }
+    // in step with the replay while that section is open
+    const lines = systemAt.open ? Number(systemAt.section.querySelector<HTMLElement>('[data-step]')?.dataset.step) + 1 : (Math.floor(time / 0.85) % (run.log.length + 4)) + 1
+    if (lines !== consoleGroup.userData.lines) print((consoleGroup.userData.lines = lines))
 
     rings.forEach((ring, href) => {
       ring.material.opacity += ((href === hot ? 0.9 : 0) - ring.material.opacity) * ease * 2
@@ -542,6 +548,7 @@ export function mountDataCenter(canvas: HTMLCanvasElement, reflections: THREE.Te
     sizes.disconnect()
     listeners.abort()
     delete document.body.dataset.flying
+    places.forEach((p) => p.parts.forEach((el) => el.removeAttribute('data-open')))
     renderer.setAnimationLoop(null)
     scene.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return

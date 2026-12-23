@@ -51,7 +51,6 @@ button:focus-visible {
 
 @keyframes type { from { width: 0; } }
 @keyframes blink { 50% { opacity: 0; } }
-@keyframes pulse { 50% { box-shadow: 0 0 0 6px #7ee0b31a; } }
 @keyframes flow-x { from { transform: none; opacity: 0; } 12%, 88% { opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
 @keyframes flow-y { from { transform: none; opacity: 0; } 12%, 88% { opacity: 1; } to { transform: translateY(100%); opacity: 0; } }
 @keyframes float { 50% { transform: translateZ(9px); } }
@@ -62,7 +61,6 @@ button:focus-visible {
 
 .typed { animation: type 1.6s steps(22) 0.2s backwards; }
 .caret { animation: blink 1s steps(1) infinite; }
-.live-dot { animation: pulse 2s ease-in-out infinite; }
 
 /* Packets ride the connector: down on phones, across from lg up. */
 .packet { animation: flow-y 2.4s linear infinite; }
@@ -107,8 +105,6 @@ button:focus-visible {
 .bar { --face: #a77be6; --edge: #d8c2ff; }
 .bar-mint { --face: #7ee0b3; --edge: #c9f7e1; }
 /* table rows and columns on each slab */
-.wire { --face: #c59bff14; --edge: #c59bff; }
-.wire > span { border-style: dashed; }
 [class*="slab-"] > .top { background: linear-gradient(#ffffff1c 1px, transparent 1px) 0 0 / 100% 23px, linear-gradient(90deg, #ffffff1c 1px, transparent 1px) 0 0 / 57px 100%, var(--face); }
 .floor { position: absolute; inset: -40%; background: radial-gradient(circle, #a363ff55, transparent 65%); transform: translateZ(-50px); }
 .float { animation: float 5.6s ease-in-out infinite; }
@@ -173,6 +169,9 @@ body:has([data-world]) footer { position: relative; z-index: 1; }
 .circuit > span { position: absolute; }
 .circuit > .x { left: 0; width: 140px; height: 1px; background: linear-gradient(90deg, transparent, var(--color-lav)); animation: pulse-x 9s linear infinite backwards; }
 .circuit > .y { top: 0; width: 1px; height: 140px; background: linear-gradient(transparent, var(--color-mint)); animation: pulse-y 11s linear infinite backwards; }
+
+/* The pause button. Only the loops: pausing the scroll-driven panels would leave them folded. */
+[data-frozen] :is(.circuit > span, .packet, .float, .riser, .caret), [data-frozen] .scan::after { animation-play-state: paused; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

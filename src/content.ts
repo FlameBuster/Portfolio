@@ -59,7 +59,7 @@ export const projects: Project[] = [
     flow: 'Next.js / React → Node + Express → MongoDB',
     stack: 'Next.js · React · Node.js · MongoDB',
     links: [
-      { text: 'CAM', href: 'https://cam-build-flamebusters-projects.vercel.app/' },
+      { text: 'Corps Archival Museum', href: 'https://cam-build-flamebusters-projects.vercel.app/' },
       { text: 'YT Summarizer', href: 'https://yt-summarizer-frontend.vercel.app/' },
     ],
   },

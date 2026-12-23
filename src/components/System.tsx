@@ -13,18 +13,17 @@ function status(pace: number) {
 }
 
 // Replays one pipeline run: each tick prints a log line, and the table fills as the matching step completes.
-const System = () => {
+const System = ({ paused, toggle }: { paused: boolean; toggle: () => void }) => {
   const ref = useRef<HTMLDivElement>(null)
   const inView = useInView(ref)
   const reduced = useReducedMotion()
   const [tick, setTick] = useState(0)
-  const [playing, setPlaying] = useState(true)
 
   useEffect(() => {
-    if (reduced || !inView || !playing) return
+    if (reduced || !inView || paused) return
     const timer = setInterval(() => setTick((t) => (t + 1) % (run.log.length + HOLD)), 1800) // slow enough to read each note
     return () => clearInterval(timer)
-  }, [reduced, inView, playing])
+  }, [reduced, inView, paused])
 
   const line = reduced ? run.log.length - 1 : Math.min(tick, run.log.length - 1)
   const done = (step: string) => line >= run.log.findIndex((l) => l.step === step)
@@ -39,6 +38,7 @@ const System = () => {
                   <span className="shrink-0 text-faint">{l.at}</span>
                   <span className={`whitespace-pre-wrap ${{ info: 'text-dim', warn: 'text-amber', ok: 'text-mint' }[l.level]}`}>
                     {l.text}
+                    <span className="sr-only">. {l.note}</span>
                     {i === line && !reduced && <span className="caret ml-1 inline-block h-3 w-1.5 bg-lav align-middle" aria-hidden="true" />}
                   </span>
                 </li>
@@ -47,10 +47,10 @@ const System = () => {
             <div className="p-5">
               <div className="mb-3 flex items-center justify-between font-mono text-xs">
                 <span className="text-lav">table: pacing_hourly</span>
-                <span className={done('load') ? 'text-mint' : 'text-faint'}>{done('load') ? '● committed' : '○ staging'}</span>
+                <span aria-hidden="true" className={done('load') ? 'text-mint' : 'text-faint'}>{done('load') ? '● committed' : '○ staging'}</span>
               </div>
               <div className="relative">
-              {!done('extract') && <div className="absolute inset-x-0 top-1/2 text-center font-mono text-[13px] text-dim">waiting for data…</div>}
+              {!done('extract') && <div aria-hidden="true" className="absolute inset-x-0 top-1/2 text-center font-mono text-[13px] text-dim">waiting for data…</div>}
               <table className="w-full border-collapse text-left font-mono text-[12.5px] tabular-nums">
                 <thead className="text-faint">
                   <tr>
@@ -92,13 +92,14 @@ const System = () => {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3 font-mono text-xs text-faint">
             <span>pacing_run · replay with example data</span>
             {!reduced && (
-              <button type="button" onClick={() => setPlaying(!playing)} className="min-h-8 cursor-pointer rounded-full border border-white/20 px-3 text-ink transition-colors hover:border-lav">
-                {playing ? 'pause' : 'play'}
+              <button type="button" aria-label={paused ? 'play motion' : 'pause motion'} onClick={toggle} className="min-h-8 cursor-pointer rounded-full border border-white/20 px-3 text-ink transition-colors hover:border-lav">
+                {paused ? 'play' : 'pause'}
               </button>
             )}
           </div>
           <div className="h-0.5 bg-lav transition-[width] duration-500" style={{ width: `${progress}%` }} aria-hidden="true" />
-          <p className="m-0 min-h-24 border-b border-line px-5 py-3 text-[15px] leading-6 text-ink sm:min-h-0">{run.log[line].note}</p>
+          {/* the log carries these notes for screen readers */}
+          <p aria-hidden="true" className="m-0 min-h-24 border-b border-line px-5 py-3 text-[15px] leading-6 text-ink sm:min-h-0">{run.log[line].note}</p>
           {flat}
         </div>
       </Reveal>

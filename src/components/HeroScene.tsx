@@ -1,5 +1,6 @@
 import { useInView, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { idle, useWide } from '../device'
 import Warehouse from './Warehouse'
 
@@ -30,15 +31,22 @@ const HeroScene = () => {
     if (plain) return
     let stop: (() => void) | undefined
     let gone = false
+    // The simple page is shorter, so keep the section being read in place when switching to it.
+    const fail = () => {
+      if (gone) return
+      const reading = [...document.querySelectorAll('main > section[id]')].reverse().find((s) => s.getBoundingClientRect().top < innerHeight / 2)
+      flushSync(() => setState('failed'))
+      reading?.scrollIntoView({ behavior: 'instant' })
+    }
     idle()
       .then(() => (gone ? undefined : import('../dataCenter')))
       .then(async (scene) => {
         const reflections = await scene?.loadReflections()
         if (!scene || !reflections || gone || !canvas.current || !box.current) return
         const labels = new Map([...box.current.querySelectorAll('a')].map((a) => [a.hash, a]))
-        stop = scene.mountDataCenter(canvas.current, reflections, labels, () => setState('ready'), () => setState('failed'))
+        stop = scene.mountDataCenter(canvas.current, reflections, labels, () => setState('ready'), fail)
       })
-      .catch(() => setState('failed'))
+      .catch(fail)
     return () => {
       gone = true
       stop?.()

@@ -32,13 +32,14 @@ const Contact = () => {
                 onClick={copy}
                 className="key cursor-pointer"
               >
-                <span aria-live="polite">{copied ? '✓ copied' : 'copy'}</span>
+                {copied ? '✓ copied' : 'copy'}
               </button>
+              <span role="status" className="sr-only">{copied && 'Email address copied'}</span>
             </div>
             {profile.links.map((l) => (
               <div key={l.label} className="flex flex-wrap items-center gap-x-3">
                 <span className="inline-block w-[11ch] text-faint">{l.label}</span>
-                <a href={l.href} target="_blank" rel="noopener noreferrer" className="key">
+                <a href={l.href} aria-label={`${l.label}: ${l.text}`} target="_blank" rel="noopener noreferrer" className="key">
                   {l.text}
                 </a>
               </div>
